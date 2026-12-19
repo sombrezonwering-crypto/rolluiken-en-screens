@@ -2535,7 +2535,7 @@
         const naam = v('klant_naam') || '-';
         const straat = /^(Fout bij zoeken|Zoeken\.\.\.|Adres niet gevonden)/.test(v('str')) ? '' : v('str');
         const adres = [straat, v('hn')].filter(Boolean).join(' ');
-        let h = `<div class="of-bar" style="padding:0; height:7px;"></div><img src="${BEDRIJF_LOGO}" alt="Sombre zonwering" style="width:58mm; height:auto; display:block; margin:8px 0 0;"><h1 style="margin-top:6px;">Offerte</h1><div class="sub">Referentie ${E(window.offerteRef)} • ${E(dat(nu))} • geldig tot ${E(dat(vervalt))}</div>`;
+        let h = `<div class="of-bar" style="padding:0; height:7px;"></div><img decoding="sync" src="${BEDRIJF_LOGO}" alt="Sombre zonwering" style="width:58mm; height:auto; display:block; margin:8px 0 0;"><h1 style="margin-top:6px;">Offerte</h1><div class="sub">Referentie ${E(window.offerteRef)} • ${E(dat(nu))} • geldig tot ${E(dat(vervalt))}</div>`;
         h += `<div class="box" style="margin-top:10px;"><div><strong>Klant</strong><br>${E(naam)}<br>${E(adres)}${adres ? '<br>' : ''}${E(v('pc'))}${v('email') ? '<br>' + E(v('email')) : ''}${v('telefoon') ? '<br>' + E(v('telefoon')) : ''}</div>
               <div><strong>Betreft</strong><br>${E([...new Set(window.winkelwagen.map(i => i.sys))].join(' + '))}<br>Alle bedragen zijn inclusief ${BTW_PERCENTAGE}% btw</div>
               <div><strong>${E(BEDRIJF.naam)}</strong><br>${E(BEDRIJF.straat)}<br>${E(BEDRIJF.plaats)}<br>${E(BEDRIJF.email)}<br>${E(BEDRIJF.tel)}<br>KVK ${E(BEDRIJF.kvk)}<br>Btw ${E(BEDRIJF.btw)}<br>IBAN ${E(BEDRIJF.iban)}</div></div>`;
@@ -2569,8 +2569,7 @@
         } else h += `<tr><td colspan="2" class="sub">Zonder montage (levering).</td></tr>`;
         h += `<tr class="tot"><td>Totaal incl. ${BTW_PERCENTAGE}% btw</td><td class="r">${F(totaal)}</td></tr>`;
         h += `<tr><td class="sub">Waarvan btw (excl. btw ${F(exBtw)})</td><td class="r sub">${F(roundMoney(totaal - exBtw))}</td></tr></table>`;
-        const c40 = Math.round(totaal * 100 * 0.40), c20 = Math.round(totaal * 100 * 0.20), c40b = Math.round(totaal * 100) - c40 - c20;
-        h += `<h2>Betaling</h2><table><tr><td>40% aanbetaling na akkoord</td><td class="r">${F(c40 / 100)}</td></tr><tr><td>20% bij aanvang</td><td class="r">${F(c20 / 100)}</td></tr><tr><td>Restant bij oplevering (circa 40%)</td><td class="r">${F(c40b / 100)}</td></tr></table>`;
+        h += `<h2>Betaling</h2><p style="margin:4px 0 0;">Er is geen aanbetaling nodig. Betaling vindt plaats na oplevering.</p>`;
         h += `<h2>Voorwaarden en uitvoering</h2><ul>${OFFERTE_VOORWAARDEN.map(x => `<li>${E(x)}</li>`).join('')}</ul>`;
         h += `<p style="margin-top:8px; margin-bottom:0;">Heeft u vragen of wilt u akkoord geven? Neem gerust contact met ons op.<br>Met vriendelijke groet,<br><strong>Sombre Zonwering</strong></p>`;
         document.getElementById('offerte_print').innerHTML = h;
@@ -2578,7 +2577,7 @@
         document.body.classList.add('print-offerte'); document.documentElement.classList.add('print-offerte');
         const klaar = () => { document.body.classList.remove('print-offerte'); document.documentElement.classList.remove('print-offerte'); document.title = oudeTitel; window.removeEventListener('afterprint', klaar); };
         window.addEventListener('afterprint', klaar);
-        window.print();
+        { const _im = document.querySelector('#offerte_print img'); Promise.race([(_im && _im.decode) ? _im.decode() : Promise.resolve(), new Promise(r => setTimeout(r, 2500))]).catch(() => {}).then(() => setTimeout(() => window.print(), 250)); }
     };
     function bedragNaarNum(tekst) { return Number(String(tekst).replace('€', '').replace(/\s/g, '').replace(/\./g, '').replace(',', '.')) || 0; }
     function bouwKlantOverzicht() {
@@ -2929,7 +2928,7 @@
         const bLaatsteCenten = totaalCenten - b40Centen - b20Centen;
         const exBtwCenten = Math.round(totaalCenten * 100 / (100 + BTW_PERCENTAGE)); // FIX: btw exact in centen
         txtVer += "Waarvan " + BTW_PERCENTAGE + "% btw: " + formatBedrag((totaalCenten - exBtwCenten) / 100) + " (excl. btw: " + formatBedrag(exBtwCenten / 100) + ")\n\n";
-        txtVer += "BETALINGSCONDITIES\n• 40% Aanbetaling: " + formatBedrag(b40Centen / 100) + "\n• 20% Bij aanvang: " + formatBedrag(b20Centen / 100) + "\n• Restant bij oplevering (circa 40%): " + formatBedrag(bLaatsteCenten / 100) + "\n\n";
+        txtVer += "BETALING\n• Geen aanbetaling; betaling na oplevering\n\n";
 
         if (totaalMontage > 0) {
             txtVer += "VOORBEREIDING & WERKPLEK\nOm de montage soepel en efficiënt te laten verlopen, vragen we je aandacht voor het volgende:\n• Vrije werkplek: de ramen of deuren waar de systemen geplaatst worden, dienen zowel binnen (voor stroomdoorvoer) als buiten goed bereikbaar te zijn.\n\n";
