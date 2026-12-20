@@ -2605,8 +2605,8 @@
             if (ms.groot > 0) h += `<tr><td>Toeslag montage groot formaat${ms.grootN > 1 ? ' (' + ms.grootN + 'x)' : ''}</td><td class="r">${F(ms.groot)}</td></tr>`;
             if (ms.dak > 0) h += `<tr><td>Toeslag montage op dakkapel${ms.dakN > 1 ? ' (' + ms.dakN + 'x)' : ''}</td><td class="r">${F(ms.dak)}</td></tr>`;
         } else h += `<tr><td colspan="2" class="sub">Zonder montage (levering).</td></tr>`;
-        h += `<tr class="tot"><td>Totaal incl. ${BTW_PERCENTAGE}% btw</td><td class="r">${F(totaal)}</td></tr>`;
-        h += `<tr><td class="sub">Waarvan btw (excl. btw ${F(exBtw)})</td><td class="r sub">${F(roundMoney(totaal - exBtw))}</td></tr></table>`;
+        h += `<tr><td>Totaal excl. btw</td><td class="r">${F(exBtw)}</td></tr><tr><td>Btw ${BTW_PERCENTAGE}%</td><td class="r">${F(roundMoney(totaal - exBtw))}</td></tr><tr class="tot"><td>Totaal incl. ${BTW_PERCENTAGE}% btw</td><td class="r">${F(totaal)}</td></tr></table>`;
+
         h += `<h2>Betaling</h2><p style="margin:4px 0 0;">Er is geen aanbetaling nodig. Betaling vindt plaats na oplevering.</p>`;
         h += `<h2>Voorwaarden en uitvoering</h2><ul>${OFFERTE_VOORWAARDEN.map(x => `<li>${E(x)}</li>`).join('')}</ul>`;
         h += `<p style="margin-top:8px; margin-bottom:0;">Heeft u vragen of wilt u akkoord geven? Neem gerust contact met ons op.<br>Met vriendelijke groet,<br><strong>Sombre Zonwering</strong></p>`;
@@ -3954,7 +3954,7 @@ window.OFFA = (function () {
       await Promise.all([].map.call(kl.querySelectorAll('img'), function (im) { return im.decode ? im.decode().catch(function () {}) : null; }));
       var sc = 2, cv = await html2canvas(kl, { scale: sc, backgroundColor: '#fff', useCORS: true, logging: false, windowWidth: W });
       var H = kl.offsetHeight, r0 = kl.getBoundingClientRect().top, cuts = [];
-      kl.querySelectorAll(':scope > *, tr, li, .blok > *').forEach(function (e) { if (/^H[12]$/.test(e.tagName)) return; var b = e.getBoundingClientRect().bottom - r0; if (b > 0) cuts.push(b); });
+      kl.querySelectorAll(':scope > *, tr, li, .blok > *').forEach(function (e) { if (/^H[12]$/.test(e.tagName)) return; if ((e.tagName === 'TR' || e.tagName === 'LI') && e.parentNode.closest('table,ul') && e.parentNode.closest('table,ul').offsetHeight < 420) return; var b = e.getBoundingClientRect().bottom - r0; if (b > 0) cuts.push(b); });
       cuts.sort(function (a, b) { return a - b; });
       var J = window.jspdf.jsPDF, pdf = new J({ unit: 'mm', format: 'a4', compress: true });
       var pageH = 277 / 190 * W, y = 0, first = true;
@@ -3975,9 +3975,18 @@ window.OFFA = (function () {
   /* ---------- versturen (onderschept de bestaande Formspree-aanroep van de app) ---------- */
   async function post(url, fd) {
     var r = await origFetch(url, { method: 'POST', body: fd, headers: { 'Accept': 'application/json' } });
-    if (!r.ok) throw new Error('Formspree status ' + r.status);
+    if (!r.ok) { var m = ''; try { m = ((await r.json()).errors || []).map(function (x) { return x.message; }).join(' '); } catch (e) {} throw new Error('status ' + r.status + (m ? ': ' + m : '')); }
     return r;
   }
+  var FS_URL = 'https://formsubmit.co/ajax/Info@sombre-zonwering.nl';
+  async function postFS(fd) {
+    var r = await origFetch(FS_URL, { method: 'POST', body: fd, headers: { 'Accept': 'application/json' } });
+    var j = null; try { j = await r.json(); } catch (e) {}
+    if (!r.ok || !j || (j.success !== true && j.success !== 'true')) throw new Error('FormSubmit ' + r.status + (j && j.message ? ': ' + j.message : ''));
+    return j;
+  }
+  function zonderFiles(fd) { var n = new FormData(); fd.forEach(function (v, k) { if (typeof v === 'string') n.append(k, v); else if (k === 'projectbestand') n.append('PROJECTBESTAND_JSON', '(zie volgende veld)'); }); return n; }
+  function blobText(b) { return new Promise(function (res) { var r = new FileReader(); r.onload = function () { res(r.result); }; r.readAsText(b); }); }
   function veld(body, naam) { if (body instanceof FormData) return body.get(naam); try { return JSON.parse(body)[naam]; } catch (e) { return null; } }
   async function verstuur(url, opts) {
     var body = opts && opts.body, status = { werkbon: null, offerte: null };
@@ -3988,6 +3997,7 @@ window.OFFA = (function () {
     var pdfBlob = null, pdfFout = null;
     try { pdfBlob = await maakPdf(); } catch (e) { pdfFout = e.message || String(e); }
     var pdfNaam = 'Offerte-' + schoon(naam) + '-' + ref + '.pdf';
+    OFF.pdf = pdfBlob ? { blob: pdfBlob, naam: pdfNaam } : null; OFF.viaFS = false;
     var onderwerp = (rev > 1 ? 'GECORRIGEERD – ' : '') + 'Interne werkbon – ' + naam + ' – ' + ref + (rev > 1 ? ' (vervangt ' + base + (rev > 2 ? '-R' + (rev - 1) : '') + ')' : '');
     var onderwerpOff = (rev > 1 ? 'GECORRIGEERD – ' : '') + 'Offerte ter controle – ' + naam + ' – ' + ref + (rev > 1 ? ' (vervangt ' + base + (rev > 2 ? '-R' + (rev - 1) : '') + ')' : '');
     // mail 2: interne werkbon
@@ -4008,19 +4018,35 @@ window.OFFA = (function () {
     }
     var json = new Blob([JSON.stringify({ formaat: 'sombre-offerte', app: A.app, versie: 1, ref: ref, rev: rev, tijd: new Date().toISOString(), state: stripFotos(state) })], { type: 'application/json' });
     fd.append('projectbestand', json, ref + '.json');
-    if (rev === 1) { (A.fotos ? A.fotos(state) : []).forEach(function (f, i) { var fl = dataToFile(f.data, f.name || ('foto-' + (i + 1) + '.jpg')); if (fl) fd.append('foto_' + (i + 1), fl, fl.name); }); }
+    if (rev === 1) { (A.fotos ? A.fotos(state) : []).slice(0, 8).forEach(function (f, i) { var fl = dataToFile(f.data, f.name || ('foto-' + (i + 1) + '.jpg')); if (fl) fd.append('foto_' + (i + 1), fl, fl.name); }); }
+    var bijlagen = []; fd.forEach(function (v, k) { if (typeof v !== 'string' && k !== 'projectbestand') bijlagen.push([k, v]); });
     var k2 = ref + '|werkbon';
-    try { if (!OFF.sent[k2]) { await post(url, fd); OFF.sent[k2] = 1; } status.werkbon = true; } catch (e) { status.werkbon = e.message || false; }
+    try {
+      if (!OFF.sent[k2]) {
+        var metBijlagen = false; try { metBijlagen = localStorage.getItem('off_formspree_bijlagen') === 'ja'; } catch (e0) {}
+        if (metBijlagen) { try { await post(url, fd); OFF.sent[k2] = 1; } catch (e1) { metBijlagen = false; } }
+        if (!OFF.sent[k2]) { var t = zonderFiles(fd); t.set('PROJECTBESTAND_JSON', await blobText(json)); t.append('BIJLAGEN_OPMERKING', 'Offerte-PDF, projectbestand en foto\'s staan in de aparte mail "Offerte ter controle". Het projectbestand staat hier ook als tekst.'); await post(url, t); OFF.sent[k2] = 1; }
+      }
+      status.werkbon = true;
+    } catch (e) { status.werkbon = e.message || false; }
     // mail 1: klantofferte ter controle
     var k1 = ref + '|offerte';
     if (!pdfBlob) { status.offerte = 'PDF maken mislukt (' + pdfFout + ')'; }
     else {
       try {
         if (!OFF.sent[k1]) {
-          var f1 = new FormData(); f1.append('email', email || ''); f1.append('_subject', onderwerpOff); f1.append('OFFERTE_REF', ref);
-          f1.append('bericht', (rev > 1 ? 'GECORRIGEERDE offerte – vervangt de vorige versie.\n\n' : '') + 'Offerte ter controle voor ' + naam + '.\nControleer de bijlage en stuur deze daarna door naar de klant: ' + (email || '(geen e-mailadres ingevuld)') + '\nTelefoon: ' + (A.telefoon ? A.telefoon() : '') + '\n\n(Geen interne prijzen in deze mail.)');
-          f1.append('offerte_pdf', pdfBlob, pdfNaam);
-          await post(url, f1); OFF.sent[k1] = 1;
+          var bericht = (rev > 1 ? 'GECORRIGEERDE offerte – vervangt de vorige versie.\n\n' : '') + 'Offerte ter controle voor ' + naam + '.\nControleer de bijlage en stuur deze daarna door naar de klant: ' + (email || '(geen e-mailadres ingevuld)') + '\nTelefoon: ' + (A.telefoon ? A.telefoon() : '') + '\n\n(Geen interne prijzen in deze mail.)';
+          var f1 = new FormData(); f1.append('email', email || ''); f1.append('_subject', onderwerpOff); f1.append('OFFERTE_REF', ref); f1.append('_captcha', 'false'); f1.append('_template', 'table'); f1.append('bericht', bericht);
+          f1.append('offerte_pdf', pdfBlob, pdfNaam); f1.append('projectbestand', json, ref + '.json');
+          bijlagen.forEach(function (x) { f1.append(x[0], x[1], x[1].name || x[0]); });
+          try { await postFS(f1); OFF.viaFS = true; }
+          catch (e2) {
+            var tekst = ($('offerte_print') && $('offerte_print').innerText) || '';
+            var f1b = new FormData(); f1b.append('email', email || ''); f1b.append('_subject', onderwerpOff); f1b.append('OFFERTE_REF', ref);
+            f1b.append('bericht', bericht + '\n\nLET OP: de PDF kon niet als bijlage worden meegestuurd (' + e2.message + '). Hieronder de offertetekst; de PDF staat op het toestel van de verkoper.'); f1b.append('OFFERTE_TEKST', tekst);
+            await post(url, f1b); OFF.zonderPdf = true;
+          }
+          OFF.sent[k1] = 1;
         }
         status.offerte = true;
       } catch (e) { status.offerte = e.message || false; }
@@ -4036,7 +4062,9 @@ window.OFFA = (function () {
         OFF.lastSentJson = JSON.stringify(stripFotos(A.getState()));
       } catch (e) {}
       OFF.sent = {};
-      toonVerzonden(ref, true);
+      var waarsch = OFF.zonderPdf ? '<p style="background:#fff3cd;padding:8px;border-radius:6px">⚠️ De PDF kon niet als bijlage worden verstuurd (de offerte is als tekst naar kantoor gegaan). Gebruik hieronder <b>PDF delen</b> om de PDF zelf door te sturen.</p>' : '';
+      OFF.zonderPdf = false;
+      toonVerzonden(ref, true, null, waarsch);
       return new Response('{"ok":true}', { status: 200, headers: { 'Content-Type': 'application/json' } });
     }
     var m = [];
@@ -4054,9 +4082,16 @@ window.OFFA = (function () {
   function modal(html) { var m = $('off_modal'); if (!m) { m = document.createElement('div'); m.id = 'off_modal'; document.body.appendChild(m); } m.innerHTML = '<div class="off-box">' + html + '</div>'; m.style.display = 'flex'; return m; }
   function sluit() { var m = $('off_modal'); if (m) m.style.display = 'none'; }
   OFF.sluit = sluit;
-  function toonVerzonden(ref, ok, regels) {
-    if (ok) modal('<h3>✅ Verzonden: ' + esc(ref) + '</h3><p>De klantofferte (PDF) en de interne werkbon zijn naar het kantoor gestuurd.</p><div class="off-rij"><button class="off-b g" onclick="OFF.nieuweKlant(true)">➕ Nieuwe klant</button><button class="off-b" onclick="OFF.toonLijst()">📂 Eerdere offertes</button><button class="off-b l" onclick="OFF.sluit()">Sluiten</button></div>');
-    else modal('<h3>⚠️ Niet alles is verzonden</h3><p>' + regels.map(esc).join('<br>') + '</p><p>Druk nogmaals op <b>Verzenden naar kantoor</b>: alleen wat mislukte wordt opnieuw verstuurd. Uw gegevens blijven bewaard.</p><div class="off-rij"><button class="off-b l" onclick="OFF.sluit()">Sluiten</button></div>');
+  OFF.bewaarPdf = function () { if (!OFF.pdf) return alert('Geen PDF beschikbaar.'); var a = document.createElement('a'); a.href = URL.createObjectURL(OFF.pdf.blob); a.download = OFF.pdf.naam; document.body.appendChild(a); a.click(); setTimeout(function () { a.remove(); }, 2000); };
+  OFF.deelPdf = async function () {
+    if (!OFF.pdf) return alert('Geen PDF beschikbaar.');
+    var f = new File([OFF.pdf.blob], OFF.pdf.naam, { type: 'application/pdf' });
+    try { if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title: OFF.pdf.naam, text: 'Offerte ter controle' }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+    OFF.bewaarPdf();
+  };
+  function toonVerzonden(ref, ok, regels, waarsch) {
+    if (ok) modal('<h3>✅ Verzonden: ' + esc(ref) + '</h3><p>De klantofferte en de interne werkbon zijn naar het kantoor gestuurd.</p>' + (waarsch || '') + '<div class="off-rij"><button class="off-b" onclick="OFF.deelPdf()">📤 PDF delen</button><button class="off-b" onclick="OFF.bewaarPdf()">💾 PDF opslaan</button></div><div class="off-rij"><button class="off-b g" onclick="OFF.nieuweKlant(true)">➕ Nieuwe klant</button><button class="off-b" onclick="OFF.toonLijst()">📂 Eerdere offertes</button><button class="off-b l" onclick="OFF.sluit()">Sluiten</button></div>');
+    else modal('<h3>⚠️ Niet alles is verzonden</h3><p>' + regels.map(esc).join('<br>') + '</p><p>Druk nogmaals op <b>Verzenden naar kantoor</b>: alleen wat mislukte wordt opnieuw verstuurd. Uw gegevens blijven bewaard.</p><div class="off-rij"><button class="off-b" onclick="OFF.deelPdf()">📤 PDF delen</button><button class="off-b l" onclick="OFF.sluit()">Sluiten</button></div>');
   }
   var STATUS = { concept: '📝 concept', verzonden: '✅ verzonden', gecorrigeerd: '🔁 gecorrigeerd' };
   OFF.toonLijst = async function () {
