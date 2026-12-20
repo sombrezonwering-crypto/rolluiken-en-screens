@@ -96,6 +96,32 @@
         #offerte_print .box { background: #f4f6f8; border: 1px solid #d6dbe0; padding: 8px 10px; display: flex; gap: 24px; flex-wrap: wrap; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
         #offerte_print .blok { break-inside: avoid; margin-bottom: 8px; }
         #offerte_print ul { margin: 4px 0 0 18px; padding: 0; }
+
+        /* v47: rustiger opmaak (alleen uiterlijk) */
+        .card-calc { border: 1px solid #d1d1d6; background: #fff; }
+        .card-calc .card-title, .card-item .card-title { color: #2c3e50 !important; border-bottom-color: #f39200 !important; }
+        .card-item { background: #fff; border: 1px solid #d1d1d6 !important; }
+        div[style*="font-weight:bold; color:#8e44ad; border-bottom:2px solid #f39200"] { color: #2c3e50 !important; }
+        .subkop { font-weight: bold; color: #2c3e50; border-bottom: 2px solid #f39200; padding-bottom: 3px; margin-bottom: 8px; }
+        div[style*="font-weight:bold; color:#8e44ad; margin-bottom:6px;"] { color: #2c3e50 !important; border-bottom: 1px solid #e0e0e0; padding-bottom: 3px; }
+        .grid-vel { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 4px 20px; align-items: end; }
+        .grid-vel > .form-group { margin-bottom: 8px; }
+        .grid-vel > .form-group > label { min-height: 2.6em; display: flex; align-items: flex-end; }
+        .grid-inm > .form-group { min-width: 0 !important; }
+        .grid-inm > div[id$="_g"] { min-width: 0 !important; }
+        .grp-kop { grid-column: 1 / -1; font-weight: bold; font-size: 13px; color: #2c3e50; border-bottom: 1px solid #e0e0e0; padding-bottom: 2px; margin-top: 8px; }
+        .grp-kop:first-child { margin-top: 0; }
+        .hint-s { font-size: 11px; color: #666; margin-top: 3px; }
+        .bestelmaat-rij { display: flex; gap: 24px; flex-wrap: wrap; font-size: 19px; color: #2c3e50; margin-top: 2px; }
+        .bev-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px; align-items: start; }
+        .collap > .card-title { cursor: pointer; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; user-select: none; }
+        .collap > .card-title .chev { margin-left: auto; font-size: 14px; color: #555; }
+        .collap > .card-title .csum { display: none; flex: 1 1 100%; order: 5; font-size: 12px; font-weight: normal; color: #666; }
+        .collap.collapsed > .card-title .csum { display: block; }
+        .collap.collapsed > .card-title { margin-bottom: 0; border-bottom-color: transparent !important; }
+        .collap.collapsed > .cbody { display: none; }
+        .allebar { display: flex; gap: 8px; justify-content: flex-end; margin: -6px 0 10px; }
+        .allebar button { background: #fff; border: 1px solid #c7c7cc; border-radius: 6px; padding: 6px 12px; font-size: 13px; cursor: pointer; color: #2c3e50; }
         .dynamic-row { border: 1px solid #d1d1d6; background: #fff; padding: 12px; border-radius: 6px; margin-bottom: 15px; }
         
         #preview_tekst { white-space: pre-line; }
@@ -128,26 +154,27 @@
         <div id="herstel_banner" class="no-print" style="display:none; background:#fff3cd; border:2px solid #f39200; border-radius:6px; padding:10px; margin:10px; font-size:14px;"></div> <!-- FIX: automatisch bewaren -->
         <div class="step-header no-print">Stap 1: Klant- & Projectgegevens</div>
         <div class="dashboard-wrap no-print">
-            <div class="card" style="grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 15px;">
+            <div class="card" style="grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 15px;">
                 <div class="form-group"><label>Klantnaam / Project</label><input type="text" id="klant_naam" name="Klantnaam" required></div>
-                <div class="form-group"><label>Telefoonnummer</label><input type="tel" id="telefoon" name="Telefoon"></div>
                 <div style="display:flex; gap:10px;">
                     <div class="form-group" style="flex:2;"><label>Postcode</label><input type="text" id="pc" name="Postcode" style="text-transform: uppercase;"></div>
                     <div class="form-group" style="flex:1;"><label>Huisnr</label><input type="text" id="hn" name="Huisnummer"></div>
                 </div>
                 <div class="form-group"><label>Straat + Plaats</label><input type="text" id="str" name="Straat_Plaats" placeholder="Automatisch..."></div>
+                <div class="form-group"><label>Telefoonnummer</label><input type="tel" id="telefoon" name="Telefoon"></div>
                 <div class="form-group"><label>E-mailadres Klant</label><input type="email" id="email" name="Email_Klant"></div>
             </div>
         </div>
 
         <!-- ================= STAP 2: SYSTEEM & MATEN ================= -->
         <div class="step-header no-print">Stap 2: Systeem & Dagmaat Configurator</div>
+        <div class="allebar no-print"><button type="button" onclick="window.__alleBlokken(true)">▾ Alles inklappen</button><button type="button" onclick="window.__alleBlokken(false)">▸ Alles openen</button></div>
         <div class="dashboard-wrap no-print">
             
             <!-- FIX: volgorde = volgorde van het inmeetgesprek: locatie & aantal, inmeting, systeem, maten, uitvoering, bijzonderheden -->
             <!-- FIX v37: Locatie, Systeem en Aandrijving samen in één blok -->
-            <div class="card" style="grid-column: 1 / -1;">
-                <div class="card-title">1️⃣ Locatie &amp; Systeem</div>
+            <div class="card collap" id="card_locsys" style="grid-column: 1 / -1;">
+                <div class="card-title">1️⃣ Locatie &amp; Systeem &amp; Kleur</div>
                 <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(300px, 1fr)); gap:20px;">
                     <div><div style="font-weight:bold; color:#8e44ad; border-bottom:2px solid #f39200; padding-bottom:3px; margin-bottom:8px;">📍 Locatie</div>                <div class="form-group" style="max-width: 400px; margin-bottom: 15px;">
                     <label>Locatie / ruimte (komt op offerte)</label>
@@ -234,12 +261,131 @@
                 </div>
                     </div>
                 </div>
+
+                <div style="margin-top:18px;">
+                    <div class="subkop">🎨 Kleur &amp; doek <span style="font-size:12px; color:#666; font-weight:normal;">(mag op "Nog te bepalen" blijven)</span></div>
+                    <div class="grid-vel">
+                    <div class="form-group">
+                    <label>Kleur kap (kast) — geleiders volgen deze kleur, tenzij hieronder afwijkend</label>
+                    <select id="kleur_frame" onchange="autoSelectKap(); triggerUpdate()">
+                        <option value="RAL 9016 (Zuiver wit)">RAL 9016 (Zuiver wit)</option>
+                        <option value="RAL 9001 (Crème wit)">RAL 9001 (Crème wit)</option>
+                        <option value="RAL 7038 (Grijs)">RAL 7038 (Grijs)</option>
+                        <option value="RAL 7016 (Antraciet)">RAL 7016 (Antraciet)</option>
+                        <option value="RAL 9005 (Gitzwart)*">RAL 9005 (Gitzwart)*</option>
+                        <option value="RAL 7021 (Zwartgrijs)*">RAL 7021 (Zwartgrijs)*</option>
+                        <option value="RAL 9010 (Wit)*">RAL 9010 (Wit)*</option>
+                        <option value="RAL 6009 (Groen)* (+8%)">RAL 6009 (Groen)* (+8%)</option>
+                        <option value="RAL 5011 (Blauw)* (+8%)">RAL 5011 (Blauw)* (+8%)</option>
+                        <option value="RAL 7039 (Kwartsgrijs)* (+8%)">RAL 7039 (Kwartsgrijs)* (+8%)</option>
+                        <option value="Afwijkende RAL">Afwijkende RAL-Kleur (Meerprijs)</option>
+                    </select>
+                    <span id="kleur_frame_hint" style="font-size:11px; color:#666; font-style:italic;">RS-42: 137 (tot 1200 mm hoog, niet in kleuren met *), 150, 165, 180 en 205 mm. Heroal heeft geen kap 137: tot 1099 mm kap 150, daarna 165, 180 en 205.</span>
+                </div>
+
+                <div class="form-group" id="kleur_lamel_groep">
+                    <label>Kleur Lamellen (Pantser)</label>
+                    <select id="kleur_lamel" onchange="triggerUpdate()">
+                        <option value="Zelfde als frame">Zelfde als framekleur</option>
+                        <option value="RAL 9016 (Zuiver wit)">RAL 9016 (Zuiver wit)</option>
+                        <option value="RAL 9001 (Crème wit)">RAL 9001 (Crème wit)</option>
+                        <option value="RAL 7038 (Grijs)">RAL 7038 (Grijs)</option>
+                        <option value="RAL 7016 (Antraciet)">RAL 7016 (Antraciet)</option>
+                        <option value="RAL 9005 (Gitzwart)">RAL 9005 (Gitzwart)</option>
+                        <option value="RAL 7021 (Zwartgrijs)">RAL 7021 (Zwartgrijs)</option>
+                        <option value="RAL 9010 (Wit)">RAL 9010 (Wit)</option>
+                        <option value="RAL 6009 (Groen) (+8%)">RAL 6009 (Groen) (+8%)</option>
+                        <option value="RAL 5011 (Blauw) (+8%)">RAL 5011 (Blauw) (+8%)</option>
+                        <option value="RAL 7039 (Kwartsgrijs) (+8%)">RAL 7039 (Kwartsgrijs) (+8%)</option>
+                        <option value="Zilver">Zilver / Geanodiseerd</option>
+                    </select>
+                </div>
+
+                <div class="form-group" id="kleur_geleiders_groep" style="display:none;"> <!-- FIX v31 -->
+                    <label>Kleur geleiders (alleen invullen als afwijkend van de kap)</label>
+                    <select id="kleur_geleiders"></select>
+                </div>
+                <div class="form-group" id="kleur_onderlijst_groep" style="display:none;"> <!-- FIX v31 -->
+                    <label>Kleur onderlijst (alleen invullen als afwijkend van de kap)</label>
+                    <select id="kleur_onderlijst"></select>
+                </div>
+                <div class="form-group" id="kleur_doek_groep" style="display:none;">
+                    <label>Kleur & Type Doek</label>
+                    <select id="kleur_doek" onchange="checkEigenDoekKleur()">
+                        <!-- Wordt via JS gevuld -->
+                    </select>
+                </div>
+                
+                <div class="form-group" id="kleur_doek_eigen_groep" style="display:none;">
+                    <label>Vul eigen doek code / omschrijving in</label>
+                    <input type="text" id="kleur_doek_eigen" placeholder="Bijv. Dickson Orchestra 0001">
+                </div>
+                    </div>
+                </div>
+            </div>
+
+<!-- FIX v27: inmeting staat nu vóór motoren en geleiders -->
+            <div class="card card-calc collap" id="card_inmeting" style="grid-column: 1 / -1;">
+                <div class="card-title">2️⃣ 📋 Inmeting bij de klant <span style="font-size:12px; color:#666; font-weight:normal;">(werkbon monteur) — eerst invullen: bepaalt uitvullen en geleiders</span></div>
+                <div class="grid-vel grid-inm">
+                    <div class="grp-kop">Raam &amp; omgeving</div>
+                    <div class="form-group" style="flex:1; min-width:180px;"><label>Raam / deur opengaand</label>
+                        <select id="im_raam"><option value="-">Niet ingevuld</option><option>Naar binnen opengaand</option><option>Naar buiten opengaand</option><option>Vast glas</option><option>Schuifraam / schuifdeur</option></select></div>
+                    <div class="form-group" style="flex:1; min-width:180px;"><label>Scharnieren aan</label>
+                        <select id="im_scharnieren"><option value="-">Geen / niet ingevuld</option><option>Links</option><option>Rechts</option><option>Boven</option><option>Onder</option></select></div>
+                    <div class="form-group" style="flex:1; min-width:180px;"><label>Luchtrooster</label>
+                        <select id="im_rooster"><option value="Nee">Nee</option><option>Ja, in raam/kozijn</option><option>Ja, in de nis</option></select></div>
+                    <div class="form-group" id="im_uitsteek_rooster_g" style="flex:1; min-width:180px; display:none;"><label>Luchtrooster steekt uit (mm)</label><input type="number" id="im_uitsteek_rooster" min="0" placeholder="mm" inputmode="numeric"></div>
+                    <div class="form-group" style="flex:1; min-width:180px;"><label>Hor</label>
+                        <select id="im_hor"><option value="Nee">Nee</option><option>Inzethor</option><option>Opzethor</option><option>Rolhor</option><option>Schuifhor / plissé</option></select></div>
+                    <div class="form-group" id="im_uitsteek_hor_g" style="flex:1; min-width:180px; display:none;"><label>Hor steekt uit (mm)</label><input type="number" id="im_uitsteek_hor" min="0" placeholder="mm" inputmode="numeric"></div>
+                    <div class="form-group" style="flex:1; min-width:180px;"><label>Deurkruk / raamgreep steekt uit</label>
+                        <select id="im_deurkruk"><option value="Nee">Nee</option><option>Ja</option></select></div>
+                    <div class="form-group" id="im_uitsteek_kruk_g" style="flex:1; min-width:180px; display:none;"><label>Deurkruk / raamgreep steekt uit (mm)</label><input type="number" id="im_uitsteek_kruk" min="0" placeholder="mm" inputmode="numeric"></div>
+                    <div class="form-group" id="im_platte_kruk_groep" style="flex:1; min-width:180px; display:none;"><label>Platte deurkruk (+ € 22,50 ex btw)</label>
+                        <select id="im_platte_kruk"><option value="Ja">Ja, platte deurkruk (standaard)</option><option value="Nee">Nee</option></select></div>
+                    <div class="form-group" style="flex:1; min-width:180px;"><label>Waterkering / drempel</label>
+                        <select id="im_waterkering"><option value="Nee">Nee</option><option>Ja</option></select></div>
+                    <div class="form-group" id="im_uitsteek_water_g" style="flex:1; min-width:180px; display:none;"><label>Waterkering / drempel steekt uit (mm)</label><input type="number" id="im_uitsteek_water" min="0" placeholder="mm" inputmode="numeric"></div>
+                    <div class="form-group" style="flex:1; min-width:180px; display:none;"><label>Opstaande rand</label>
+                        <select id="im_opstaand"><option value="Nee">Nee</option><option>Ja</option></select></div>
+<div style="display:none;"><!--v37-->                    <div class="form-group" style="flex:1; min-width:180px;"><label>Opstaande rand: hoogte (mm) — leeg = geen</label><input type="number" id="im_opstaand_mm" min="0" placeholder="0"></div></div>
+                    <div class="grp-kop">Ondergrond &amp; montage</div>
+                    <div class="form-group" style="flex:1; min-width:180px;"><label>Uitvullen (mm)</label><input type="number" id="im_uitvullen_mm" min="0" placeholder="0"><div class="hint-s">Standaard 10 of de grootste uitsteek; zelf aan te passen</div></div>
+                    <div class="form-group" style="flex:1; min-width:180px;"><label>Nisdiepte (mm)</label><input type="number" id="im_nisdiepte" min="0" placeholder="0"></div>
+                    <div class="form-group" style="flex:1; min-width:180px;"><label>Ondergrond</label>
+                        <select id="im_ondergrond"><option value="-">Niet ingevuld</option><option>Hout</option><option>Steen / metselwerk</option><option>Beton</option><option>Kunststof</option><option>Aluminium</option><option>Anders</option></select></div>
+                    <div class="grp-kop">Elektra &amp; bediening</div>
+                    <div class="form-group" style="flex:1; min-width:180px;"><label>Stroompunt (waar?)</label><input type="text" id="im_stroom" placeholder="Bijv. stopcontact links boven"></div>
+                    <div class="form-group" style="flex:1; min-width:220px;"><label style="color:#c0392b;">Doorvoer bediening (zelfde keuzes als in het portaal) *</label>
+                        <select id="im_doorvoer"><option value="-">Kies...</option><option>1 (achterkant-onder)</option><option>2 (achterkant-boven)</option><option>3 (bovenkant-achter)</option><option>4 (bovenkant-voor)</option><option>5 (voorzijde-boven)</option><option>6 (voorzijde-midden)</option><option>7 (voorzijde-schuine kant)</option><option>8 (voorzijde onder)</option><option>9 (door de kastpoot)</option><option>10 (niet doorvoeren)</option><option>11 (uit zijkant, zie tekening)</option></select></div>
+                    <div class="form-group" style="flex:1; min-width:220px;"><label style="color:#c0392b;">Kabel naar binnen via welke weg? * (niet nodig bij 10)</label>
+                        <select id="im_doorvoer_via"><option value="-">Kies...</option><option>Door het kozijn</option><option>Door de muur</option><option>Door de rolluikkast</option><option>Buitenom / opbouwgoot</option></select></div>
+                    <div id="im_solar_groep" style="flex:1 1 100%; display:none; gap:10px; flex-wrap:wrap; background:#eafaf1; border:1px solid #27ae60; border-radius:6px; padding:8px;"> <!-- FIX: solar: geen stroom nodig, wel zonnepaneel-gegevens -->
+                        <div style="flex:1 1 100%; font-weight:bold; color:#1e8449; font-size:13px;">☀️ Solar: geen stroompunt, elektra of wandschakelaar nodig. Vul het zonnepaneel in.</div>
+                        <div class="form-group" style="flex:1; min-width:180px;"><label>Positie zonnepaneel (standaard op de kap, kies anders als het afwijkt)</label>
+                            <select id="im_solar_pos"><option value="-">Niet ingevuld</option><option selected>Op de kap</option><option>Op de muur naast het systeem</option><option>Los paneel met verlengkabel</option></select></div>
+                    </div>
+<div style="display:none;"><!--v37-->                    <div class="form-group" style="flex:1 1 100%;"><label>Waar komt de wandschakelaar / bediening? (binnen)</label><input type="text" id="im_schakelaar" placeholder="Bijv. naast het raam, links, 1,2 m hoog"></div></div>
+                    <div class="form-group" style="display:none;"><label>Rolluikkast komt...</label>
+                        <select id="im_kast"><option value="-">Niet ingevuld</option><option>Op het kozijn</option><option>Op de muur</option><option>In een voorzetkast</option><option>In gevelisolatie</option></select></div>
+                    <div class="form-group" style="flex:1; min-width:180px;"><label>Elektra (stroom bij het raam)</label>
+                        <select id="im_elektra"><option value="-">Niet ingevuld</option><option>Voeding aanwezig bij het raam</option><option>Voeding binnen 2 m</option><option>Voeding ver weg / moet worden aangelegd</option><option>Klant regelt elektricien</option></select></div>
+                    <div class="form-group" style="flex:1; min-width:180px;"><label>Bereikbaarheid buitenzijde</label>
+                        <select id="im_bereik"><option value="-">Niet ingevuld</option><option>Ladder volstaat</option><option>Steiger nodig</option><option>Hoogwerker nodig</option></select></div>
+<div style="display:none;"><!--v37-->                    <div class="form-group" style="flex:1; min-width:180px;"><label>Hoogte onderkant raam vanaf de grond (in meters)</label><input type="number" id="im_hoogte_grond" min="0" max="30" step="0.01" inputmode="decimal" placeholder="Bijv. 0,90"></div></div>
+<div style="display:none;"><!--v37-->                    <div class="form-group" style="flex:1; min-width:180px;"><label>Maat op 3 punten gemeten, kleinste ingevuld?</label>
+                        <select id="im_meet3"><option value="Nee">Nee</option><option>Ja</option></select></div></div>
+                    <div class="form-group" style="flex:1; min-width:180px;"><label>Foto- / raamnummer</label><input type="text" id="im_foto" placeholder="Bijv. foto 12 of raam 3"></div>
+                    <div id="im_geleider_note" style="flex:1 1 100%; display:none; background:#fff3cd; border:1px solid #f39200; border-radius:6px; padding:8px; font-size:13px;"></div>
+                    <div class="form-group" style="flex:1 1 100%;"><label>Overige notitie monteur</label><input type="text" id="im_notitie" placeholder="Bijv. steiger nodig, hond in tuin"></div>
+                </div>
             </div>
 
             <!-- FIX v32: MAATVOERING = maten (deel 1 / deel 2), geleiders, montagesituatie, kapmaat en berekening bij elkaar -->
-            <div class="card card-calc" style="grid-column: 1 / -1;">
-                <div class="card-title">📐 3️⃣ Maatvoering <span id="deel1_kop" style="font-size:12px; color:#666; font-weight:normal;"></span></div>
-                <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(300px, 1fr)); gap:15px;">
+            <div class="card card-calc collap" id="card_maten" style="grid-column: 1 / -1;">
+                <div class="card-title">3️⃣ 📐 Maatvoering <span id="deel1_kop" style="font-size:12px; color:#666; font-weight:normal;"></span></div>
+                <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(270px, 1fr)); gap:15px 20px; align-items:start;">
                     <div>
                         <div style="font-weight:bold; color:#8e44ad; margin-bottom:6px;">Maten <span id="deel1_label"></span></div>
 <div class="form-group k2show" style="display:none;"> <!-- FIX v37 -->
@@ -378,8 +524,8 @@
                     </div>
                         </div>
                 <div id="kapmaat_referentie" style="margin-top: 15px; border: 1px solid #ddd; border-radius: 4px; overflow: hidden; display:none;">
-                    <div style="background: #2c3e50; color: white; padding: 6px 10px; font-weight: bold; font-size: 13px;">Richtlijnen Kapmaat Rolluiken</div>
-                    <table class="kap-table">
+                    <div style="background: #2c3e50; color: white; padding: 6px 10px; font-weight: bold; font-size: 13px; cursor:pointer;" onclick="var t=this.nextElementSibling; t.style.display = (t.style.display==='none') ? '' : 'none';">Richtlijnen Kapmaat Rolluiken <span style="font-weight:normal; font-size:11px;">(klik om in/uit te klappen)</span></div>
+                    <table class="kap-table" style="display:none;">
                         <tr><th>Max. Hoogte (mm)</th><th>Aanbevolen Kap (mm)</th></tr>
                         <tr><td>t/m 1200</td><td>137 (RS-42; kleur met * = 150)</td></tr>
                         <tr><td>1201 - 1649</td><td>165</td></tr>
@@ -391,18 +537,20 @@
 
                     </div>
                     <div>
-                        <div style="font-weight:bold; color:#8e44ad; margin-bottom:6px;">Berekening</div>
-                        <div style="background:#fff; padding:15px; border-radius:8px; border:1px solid #d1d1d6;">
-<div class="engine-breakdown">
-                            <strong style="color:#8e44ad; font-size:14px; display:block; margin-bottom:5px; font-family:sans-serif;">Transparante Calculatie:</strong>
-                            <span id="calc_log_b" style="display:block; margin-bottom:3px;">Breedte: -</span>
-                            <span id="calc_log_h" style="display:block;">Hoogte: -</span>
-                            
-                            <div style="margin-top:10px; border-top:1px dashed #8e44ad; padding-top:10px; font-size:15px;">
-                                <span style="font-family:sans-serif;">Definitieve Bestelmaat:</span><br>
-                                <strong style="color:#8e44ad; font-size:18px;">Breedte: <span id="calc_bestel_b">-</span></strong><br>
-                                <strong style="color:#8e44ad; font-size:18px;">Hoogte: <span id="calc_bestel_h">-</span></strong>
+                        <div class="subkop">Berekening</div>
+                        <div style="background:#fff; padding:12px 15px; border-radius:8px; border:1px solid #d1d1d6;">
+<div class="engine-breakdown" style="margin-top:0; background:#fff; border:none; padding:0;">
+                            <div style="font-size:13px; font-family:sans-serif; color:#555;">Definitieve bestelmaat</div>
+                            <div class="bestelmaat-rij">
+                                <strong>Breedte: <span id="calc_bestel_b">-</span></strong>
+                                <strong>Hoogte: <span id="calc_bestel_h">-</span></strong>
                             </div>
+                            <details style="margin-top:8px; font-family:sans-serif; font-size:12px;"><summary style="cursor:pointer; color:#555;">Hoe is dit berekend?</summary>
+                                <div style="margin-top:6px; font-family:monospace; line-height:1.6;">
+                                    <span id="calc_log_b" style="display:block; margin-bottom:3px;">Breedte: -</span>
+                                    <span id="calc_log_h" style="display:block;">Hoogte: -</span>
+                                </div>
+                            </details>
                         </div>
                 <div class="k2show" id="calc2_box" style="display:none; margin-top:10px; border-top:1px dashed #8e44ad; padding-top:8px;">
                     <strong style="color:#8e44ad; font-family:sans-serif;">Deel 2:</strong>
@@ -415,131 +563,16 @@
                 </div>
             </div>
 
-            <!-- FIX v27: inmeting staat nu vóór motoren en geleiders -->
-            <div class="card card-calc" style="grid-column: 1 / -1;">
-                <div class="card-title">📋 Inmeting bij de klant (werkbon monteur) — eerst invullen: bepaalt uitvullen en geleiders</div>
-                <div style="display:flex; gap:10px; flex-wrap:wrap;">
-                    <div class="form-group" style="flex:1; min-width:180px;"><label>Raam / deur opengaand</label>
-                        <select id="im_raam"><option value="-">Niet ingevuld</option><option>Naar binnen opengaand</option><option>Naar buiten opengaand</option><option>Vast glas</option><option>Schuifraam / schuifdeur</option></select></div>
-                    <div class="form-group" style="flex:1; min-width:180px;"><label>Scharnieren aan</label>
-                        <select id="im_scharnieren"><option value="-">Geen / niet ingevuld</option><option>Links</option><option>Rechts</option><option>Boven</option><option>Onder</option></select></div>
-                    <div class="form-group" style="flex:1; min-width:180px;"><label>Luchtrooster</label>
-                        <select id="im_rooster"><option value="Nee">Nee</option><option>Ja, in raam/kozijn</option><option>Ja, in de nis</option></select></div>
-                    <div class="form-group" id="im_uitsteek_rooster_g" style="flex:1; min-width:180px; display:none;"><label>Luchtrooster steekt uit (mm)</label><input type="number" id="im_uitsteek_rooster" min="0" placeholder="mm" inputmode="numeric"></div>
-                    <div class="form-group" style="flex:1; min-width:180px;"><label>Hor</label>
-                        <select id="im_hor"><option value="Nee">Nee</option><option>Inzethor</option><option>Opzethor</option><option>Rolhor</option><option>Schuifhor / plissé</option></select></div>
-                    <div class="form-group" id="im_uitsteek_hor_g" style="flex:1; min-width:180px; display:none;"><label>Hor steekt uit (mm)</label><input type="number" id="im_uitsteek_hor" min="0" placeholder="mm" inputmode="numeric"></div>
-                    <div class="form-group" style="flex:1; min-width:180px;"><label>Deurkruk / raamgreep steekt uit</label>
-                        <select id="im_deurkruk"><option value="Nee">Nee</option><option>Ja</option></select></div>
-                    <div class="form-group" id="im_uitsteek_kruk_g" style="flex:1; min-width:180px; display:none;"><label>Deurkruk / raamgreep steekt uit (mm)</label><input type="number" id="im_uitsteek_kruk" min="0" placeholder="mm" inputmode="numeric"></div>
-                    <div class="form-group" id="im_platte_kruk_groep" style="flex:1; min-width:180px; display:none;"><label>Platte deurkruk (+ € 22,50 ex btw)</label>
-                        <select id="im_platte_kruk"><option value="Ja">Ja, platte deurkruk (standaard)</option><option value="Nee">Nee</option></select></div>
-                    <div class="form-group" style="flex:1; min-width:180px;"><label>Waterkering / drempel</label>
-                        <select id="im_waterkering"><option value="Nee">Nee</option><option>Ja</option></select></div>
-                    <div class="form-group" id="im_uitsteek_water_g" style="flex:1; min-width:180px; display:none;"><label>Waterkering / drempel steekt uit (mm)</label><input type="number" id="im_uitsteek_water" min="0" placeholder="mm" inputmode="numeric"></div>
-                    <div class="form-group" style="flex:1; min-width:180px; display:none;"><label>Opstaande rand</label>
-                        <select id="im_opstaand"><option value="Nee">Nee</option><option>Ja</option></select></div>
-<div style="display:none;"><!--v37-->                    <div class="form-group" style="flex:1; min-width:180px;"><label>Opstaande rand: hoogte (mm) — leeg = geen</label><input type="number" id="im_opstaand_mm" min="0" placeholder="0"></div></div>
-                    <div class="form-group" style="flex:1; min-width:180px;"><label>Uitvullen (mm) — standaard 10 of de grootste uitsteek; zelf aan te passen</label><input type="number" id="im_uitvullen_mm" min="0" placeholder="0"></div>
-                    <div class="form-group" style="flex:1; min-width:180px;"><label>Nisdiepte (mm)</label><input type="number" id="im_nisdiepte" min="0" placeholder="0"></div>
-                    <div class="form-group" style="flex:1; min-width:180px;"><label>Ondergrond</label>
-                        <select id="im_ondergrond"><option value="-">Niet ingevuld</option><option>Hout</option><option>Steen / metselwerk</option><option>Beton</option><option>Kunststof</option><option>Aluminium</option><option>Anders</option></select></div>
-                    <div class="form-group" style="flex:1; min-width:180px;"><label>Stroompunt (waar?)</label><input type="text" id="im_stroom" placeholder="Bijv. stopcontact links boven"></div>
-                    <div class="form-group" style="flex:1; min-width:220px;"><label style="color:#c0392b;">Doorvoer bediening (zelfde keuzes als in het portaal) *</label>
-                        <select id="im_doorvoer"><option value="-">Kies...</option><option>1 (achterkant-onder)</option><option>2 (achterkant-boven)</option><option>3 (bovenkant-achter)</option><option>4 (bovenkant-voor)</option><option>5 (voorzijde-boven)</option><option>6 (voorzijde-midden)</option><option>7 (voorzijde-schuine kant)</option><option>8 (voorzijde onder)</option><option>9 (door de kastpoot)</option><option>10 (niet doorvoeren)</option><option>11 (uit zijkant, zie tekening)</option></select></div>
-                    <div class="form-group" style="flex:1; min-width:220px;"><label style="color:#c0392b;">Kabel naar binnen via welke weg? * (niet nodig bij 10)</label>
-                        <select id="im_doorvoer_via"><option value="-">Kies...</option><option>Door het kozijn</option><option>Door de muur</option><option>Door de rolluikkast</option><option>Buitenom / opbouwgoot</option></select></div>
-                    <div id="im_solar_groep" style="flex:1 1 100%; display:none; gap:10px; flex-wrap:wrap; background:#eafaf1; border:1px solid #27ae60; border-radius:6px; padding:8px;"> <!-- FIX: solar: geen stroom nodig, wel zonnepaneel-gegevens -->
-                        <div style="flex:1 1 100%; font-weight:bold; color:#1e8449; font-size:13px;">☀️ Solar: geen stroompunt, elektra of wandschakelaar nodig. Vul het zonnepaneel in.</div>
-                        <div class="form-group" style="flex:1; min-width:180px;"><label>Positie zonnepaneel (standaard op de kap, kies anders als het afwijkt)</label>
-                            <select id="im_solar_pos"><option value="-">Niet ingevuld</option><option selected>Op de kap</option><option>Op de muur naast het systeem</option><option>Los paneel met verlengkabel</option></select></div>
-                    </div>
-<div style="display:none;"><!--v37-->                    <div class="form-group" style="flex:1 1 100%;"><label>Waar komt de wandschakelaar / bediening? (binnen)</label><input type="text" id="im_schakelaar" placeholder="Bijv. naast het raam, links, 1,2 m hoog"></div></div>
-                    <div class="form-group" style="display:none;"><label>Rolluikkast komt...</label>
-                        <select id="im_kast"><option value="-">Niet ingevuld</option><option>Op het kozijn</option><option>Op de muur</option><option>In een voorzetkast</option><option>In gevelisolatie</option></select></div>
-                    <div class="form-group" style="flex:1; min-width:180px;"><label>Elektra (stroom bij het raam)</label>
-                        <select id="im_elektra"><option value="-">Niet ingevuld</option><option>Voeding aanwezig bij het raam</option><option>Voeding binnen 2 m</option><option>Voeding ver weg / moet worden aangelegd</option><option>Klant regelt elektricien</option></select></div>
-                    <div class="form-group" style="flex:1; min-width:180px;"><label>Bereikbaarheid buitenzijde</label>
-                        <select id="im_bereik"><option value="-">Niet ingevuld</option><option>Ladder volstaat</option><option>Steiger nodig</option><option>Hoogwerker nodig</option></select></div>
-<div style="display:none;"><!--v37-->                    <div class="form-group" style="flex:1; min-width:180px;"><label>Hoogte onderkant raam vanaf de grond (in meters)</label><input type="number" id="im_hoogte_grond" min="0" max="30" step="0.01" inputmode="decimal" placeholder="Bijv. 0,90"></div></div>
-<div style="display:none;"><!--v37-->                    <div class="form-group" style="flex:1; min-width:180px;"><label>Maat op 3 punten gemeten, kleinste ingevuld?</label>
-                        <select id="im_meet3"><option value="Nee">Nee</option><option>Ja</option></select></div></div>
-                    <div class="form-group" style="flex:1; min-width:180px;"><label>Foto- / raamnummer</label><input type="text" id="im_foto" placeholder="Bijv. foto 12 of raam 3"></div>
-                    <div id="im_geleider_note" style="flex:1 1 100%; display:none; background:#fff3cd; border:1px solid #f39200; border-radius:6px; padding:8px; font-size:13px;"></div>
-                    <div class="form-group" style="flex:1 1 100%;"><label>Overige notitie monteur</label><input type="text" id="im_notitie" placeholder="Bijv. steiger nodig, hond in tuin"></div>
-                </div>
-            </div>
-
             <!-- FIX v27: losse profielen (hoeklijn / koker) apart blok vóór kleur, doek en afwerking -->
-            <div class="card card-item" style="border-color:#3498db; grid-column: 1 / -1;">
-                <div class="card-title" style="border-bottom-color:#3498db; color:#3498db;">📐 Losse Profielen (hoeklijn / kokerprofiel om uit te vullen)</div>
+            <div class="card card-item" style="grid-column: 1 / -1;">
+                <div class="card-title">4️⃣ 📐 Losse Profielen (hoeklijn / kokerprofiel om uit te vullen)</div>
                 <div id="profielenContainer"></div>
-                <button type="button" class="btn btn-add" style="background:#3498db; padding:10px; font-size:14px; width:auto;" onclick="voegProfielToe()">+ PROFIEL TOEVOEGEN</button>
+                <button type="button" class="btn btn-add" style="background:#2c3e50; padding:10px; font-size:14px; width:auto;" onclick="voegProfielToe()">+ PROFIEL TOEVOEGEN</button>
             </div>
 
-            <!-- FIX v32: kleur en doek (kan ook aan het eind van het gesprek) -->
-            <div class="card">
-                <div class="card-title">🎨 Kleur & doek <span style="font-size:12px; color:#666; font-weight:normal;">(mag op "Nog te bepalen" blijven)</span></div>
-<div class="form-group">
-                    <label>Kleur kap (kast) — geleiders volgen deze kleur, tenzij hieronder afwijkend</label>
-                    <select id="kleur_frame" onchange="autoSelectKap(); triggerUpdate()">
-                        <option value="RAL 9016 (Zuiver wit)">RAL 9016 (Zuiver wit)</option>
-                        <option value="RAL 9001 (Crème wit)">RAL 9001 (Crème wit)</option>
-                        <option value="RAL 7038 (Grijs)">RAL 7038 (Grijs)</option>
-                        <option value="RAL 7016 (Antraciet)">RAL 7016 (Antraciet)</option>
-                        <option value="RAL 9005 (Gitzwart)*">RAL 9005 (Gitzwart)*</option>
-                        <option value="RAL 7021 (Zwartgrijs)*">RAL 7021 (Zwartgrijs)*</option>
-                        <option value="RAL 9010 (Wit)*">RAL 9010 (Wit)*</option>
-                        <option value="RAL 6009 (Groen)* (+8%)">RAL 6009 (Groen)* (+8%)</option>
-                        <option value="RAL 5011 (Blauw)* (+8%)">RAL 5011 (Blauw)* (+8%)</option>
-                        <option value="RAL 7039 (Kwartsgrijs)* (+8%)">RAL 7039 (Kwartsgrijs)* (+8%)</option>
-                        <option value="Afwijkende RAL">Afwijkende RAL-Kleur (Meerprijs)</option>
-                    </select>
-                    <span id="kleur_frame_hint" style="font-size:11px; color:#666; font-style:italic;">RS-42: 137 (tot 1200 mm hoog, niet in kleuren met *), 150, 165, 180 en 205 mm. Heroal heeft geen kap 137: tot 1099 mm kap 150, daarna 165, 180 en 205.</span>
-                </div>
-
-                <div class="form-group" id="kleur_lamel_groep">
-                    <label>Kleur Lamellen (Pantser)</label>
-                    <select id="kleur_lamel" onchange="triggerUpdate()">
-                        <option value="Zelfde als frame">Zelfde als framekleur</option>
-                        <option value="RAL 9016 (Zuiver wit)">RAL 9016 (Zuiver wit)</option>
-                        <option value="RAL 9001 (Crème wit)">RAL 9001 (Crème wit)</option>
-                        <option value="RAL 7038 (Grijs)">RAL 7038 (Grijs)</option>
-                        <option value="RAL 7016 (Antraciet)">RAL 7016 (Antraciet)</option>
-                        <option value="RAL 9005 (Gitzwart)">RAL 9005 (Gitzwart)</option>
-                        <option value="RAL 7021 (Zwartgrijs)">RAL 7021 (Zwartgrijs)</option>
-                        <option value="RAL 9010 (Wit)">RAL 9010 (Wit)</option>
-                        <option value="RAL 6009 (Groen) (+8%)">RAL 6009 (Groen) (+8%)</option>
-                        <option value="RAL 5011 (Blauw) (+8%)">RAL 5011 (Blauw) (+8%)</option>
-                        <option value="RAL 7039 (Kwartsgrijs) (+8%)">RAL 7039 (Kwartsgrijs) (+8%)</option>
-                        <option value="Zilver">Zilver / Geanodiseerd</option>
-                    </select>
-                </div>
-
-                <div class="form-group" id="kleur_geleiders_groep" style="display:none;"> <!-- FIX v31 -->
-                    <label>Kleur geleiders (alleen invullen als afwijkend van de kap)</label>
-                    <select id="kleur_geleiders"></select>
-                </div>
-                <div class="form-group" id="kleur_onderlijst_groep" style="display:none;"> <!-- FIX v31 -->
-                    <label>Kleur onderlijst (alleen invullen als afwijkend van de kap)</label>
-                    <select id="kleur_onderlijst"></select>
-                </div>
-                <div class="form-group" id="kleur_doek_groep" style="display:none;">
-                    <label>Kleur & Type Doek</label>
-                    <select id="kleur_doek" onchange="checkEigenDoekKleur()">
-                        <!-- Wordt via JS gevuld -->
-                    </select>
-                </div>
-                
-                <div class="form-group" id="kleur_doek_eigen_groep" style="display:none;">
-                    <label>Vul eigen doek code / omschrijving in</label>
-                    <input type="text" id="kleur_doek_eigen" placeholder="Bijv. Dickson Orchestra 0001">
-                </div>
-            
-            </div>
-
-            <div class="card">
-                <div class="card-title">✨ Afwerking (anti-klank, valse vensterbank, onderlijst)</div>
+            <div class="card collap" id="card_afwerking" style="grid-column: 1 / -1;">
+                <div class="card-title">5️⃣ ✨ Afwerking <span style="font-size:12px; color:#666; font-weight:normal;">(anti-klank, valse vensterbank, onderlijst)</span></div>
+                <div class="grid-vel">
                 
 
 
@@ -575,14 +608,15 @@
                     <label>Verzwaarde Onderlijst (Buis 100mm)</label>
                     <select id="onderlijst_125"><option value="Nee">Nee</option><option value="Ja">Ja (+ € 79,00 p/m)</option></select>
                 </div>
+                </div>
             </div>
 
-            <!-- FIX: INMETING (alleen voor de monteur / werkbon, geen prijzen) -->
+<!-- FIX: INMETING (alleen voor de monteur / werkbon, geen prijzen) -->
             <!-- Vrije Profielen & Montage -->
-            <div class="card card-item" style="border-color:#3498db; grid-column: 1 / -1;">
-                <div class="card-title" style="border-bottom-color:#3498db; color:#3498db;">Montage & Toeslagen (als laatste invullen)</div>
+            <div class="card card-item collap" id="card_montage" style="grid-column: 1 / -1;">
+                <div class="card-title">6️⃣ Montage &amp; Toeslagen <span style="font-size:12px; color:#666; font-weight:normal;">(als laatste invullen)</span></div>
                 
-                <div class="form-group" style="margin-top:20px; max-width: 400px;">
+                <div class="form-group" style="margin-top:6px; max-width: 760px;">
                     <label>Montagekosten Berekenen?</label>
                     <select id="montage_keuze" onchange="updateDakkapelUI(); updatePreview();">
                         <option value="Ja Rolluik" selected>Ja, montage rolluik (staffel: 1e € 225,-, 2e € 175,-, 3e t/m 9e € 150,-, vanaf 10e € 125,- p/st)</option>
@@ -606,8 +640,10 @@
             </div>
 
             <!-- TOEVOEGEN & WINKELWAGEN -->
-            <div class="card card-item">
-                <div class="card-title">✅ Bevestig Selectie</div>
+            <div class="card card-item" style="grid-column: 1 / -1;">
+                <div class="card-title">7️⃣ ✅ Bevestig Selectie</div>
+                <div class="bev-grid">
+                <div class="bev-l">
                 <div style="font-size: 14px; margin-bottom:15px; color:#333; line-height: 1.5;" id="preview_tekst">
                     Vul de afmetingen in om de prijs te berekenen.
                 </div>
@@ -616,6 +652,8 @@
                     <label style="color:#8e44ad; font-weight:bold;">Aantal identieke systemen (meerdere gelijke ramen? vul hier het aantal in)</label>
                     <input type="number" id="aantal" value="1" min="1" max="200" style="border-color:#8e44ad; border-width:2px; font-weight:bold; font-size:18px;" onchange="triggerUpdate()">
                 </div>
+                </div>
+                <div class="bev-r">
                 <!-- FIX v28: opmerkingen inspreken -> verhaal, met bewaarde originele tekst -->
                 <div id="spraak_blok" style="margin-bottom:15px; border:1px dashed #8e44ad; border-radius:6px; padding:10px; background:#fdf8ff;">
                     <label style="font-weight:bold; color:#8e44ad;">🎤 Opmerkingen inspreken (komt als verhaal op de werkbon; de originele tekst blijft bewaard)</label>
@@ -641,6 +679,8 @@
                     </div>
                     <div id="foto_lijst" style="display:flex; gap:8px; flex-wrap:wrap; font-size:12px;"></div>
                 </div>
+                </div>
+                </div>
                 <button type="button" id="btn_add_order" class="btn btn-add" onclick="voegToeAanOrder()">➕ VOEG TOE AAN WINKELWAGEN</button>
             </div>
 
@@ -654,7 +694,7 @@
 
             <!-- TOTAAL OVERZICHT -->
             <div class="card" style="background: #1c1c1e; border: 2px solid #000; grid-column: 1 / -1;">
-                <div class="step-header client" style="margin-top:0;">Stap 5: Investeringsoverzicht (Klant Weergave)</div>
+                <div class="step-header client" style="margin-top:0;">Stap 3: Investeringsoverzicht (Klant Weergave)</div>
                 <div class="res-row dark" style="margin-top:20px;"><span class="res-label dark">Systemen:</span><span class="res-val dark" id="prijs_basis" style="display:none;">€ 0,00</span> <!-- FIX: prijs staat al per systeem hieronder --></div>
                 <div id="overzicht_systemen"></div>
                 <div id="overzicht_vast"></div>
@@ -3325,6 +3365,39 @@
         window.bewerkUitOrder = function(index) { const it = window.winkelwagen[index] || {}, raw = it.raw || {}; origBew.apply(this, arguments); vulKleuren(); vulKoppel();
             if (raw.kleur_geleiders) $('kleur_geleiders').value = raw.kleur_geleiders; if (raw.kleur_onderlijst) $('kleur_onderlijst').value = raw.kleur_onderlijst; };
     })();
+</script>
+<script>
+/* v47: inklapbare blokken (alleen weergave; alle velden blijven bestaan en werken gewoon) */
+(function(){
+  function tx(id){var e=document.getElementById(id); if(!e) return ''; if(e.tagName==='SELECT'){var o=e.selectedOptions[0]; return (o && e.value!=='-' && e.value!=='Nee' && e.value!=='Geen') ? o.text.trim() : '';} return (e.value||'').trim(); }
+  function sp(id){var e=document.getElementById(id); return e? e.textContent.trim():''; }
+  var SUM={
+    card_locsys:function(){return [tx('locatie_keuze'),tx('opmerking'),tx('systeem'),tx('motor'),tx('kleur_frame')];},
+    card_inmeting:function(){return [tx('im_raam'),tx('im_ondergrond'),tx('im_doorvoer')?('Doorvoer '+tx('im_doorvoer')):'',tx('im_bereik')];},
+    card_maten:function(){var b=sp('calc_bestel_b'),hh=sp('calc_bestel_h'); return [(b&&b!=='-')?('Bestelmaat '+b+' × '+hh):'', tx('kapmaat')?('kap '+tx('kapmaat')):''];},
+    card_afwerking:function(){return [tx('antiklank')?'anti-klank':'',tx('valse_vensterbank')];},
+    card_montage:function(){var a=[tx('montage_keuze').split(' (')[0]]; var d=document.getElementById('montage_dakkapel'), g=document.getElementById('montage_groot'); if(d&&d.checked)a.push('dakkapel'); if(g&&g.checked)a.push('groot formaat'); return a;}
+  };
+  function init(){
+    document.querySelectorAll('.collap').forEach(function(card){
+      var t=card.querySelector(':scope > .card-title'); if(!t||card.querySelector(':scope > .cbody')) return;
+      var body=document.createElement('div'); body.className='cbody';
+      while(t.nextSibling) body.appendChild(t.nextSibling);
+      card.appendChild(body);
+      var s=document.createElement('span'); s.className='csum'; t.appendChild(s);
+      var c=document.createElement('span'); c.className='chev'; c.textContent='▾'; t.insertBefore(c, s);
+      t.addEventListener('click',function(){ toggle(card); });
+    });
+  }
+  function toggle(card,force){
+    var dicht = (force===undefined) ? !card.classList.contains('collapsed') : force;
+    if(dicht){ var f=SUM[card.id]; var parts=f? f().filter(Boolean):[]; card.querySelector('.csum').textContent = parts.length? parts.join(' · ') : 'Nog niets ingevuld'; }
+    card.classList.toggle('collapsed',dicht);
+    var ch=card.querySelector(':scope > .card-title .chev'); if(ch) ch.textContent = dicht?'▸':'▾';
+  }
+  window.__alleBlokken=function(dicht){ document.querySelectorAll('.collap').forEach(function(c){ toggle(c,dicht); }); };
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init); else init();
+})();
 </script>
 </body>
 </html>
