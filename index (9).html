@@ -3985,7 +3985,7 @@ window.OFFA = (function () {
     if (!r.ok || !j || (j.success !== true && j.success !== 'true')) throw new Error('FormSubmit ' + r.status + (j && j.message ? ': ' + j.message : ''));
     return j;
   }
-  function zonderFiles(fd) { var n = new FormData(); fd.forEach(function (v, k) { if (typeof v === 'string') n.append(k, v); else if (k === 'projectbestand') n.append('PROJECTBESTAND_JSON', '(zie volgende veld)'); }); return n; }
+  function zonderFiles(fd) { var n = new FormData(); fd.forEach(function (v, k) { if (typeof v === 'string') n.append(k, v); }); return n; }
   function blobText(b) { return new Promise(function (res) { var r = new FileReader(); r.onload = function () { res(r.result); }; r.readAsText(b); }); }
   function veld(body, naam) { if (body instanceof FormData) return body.get(naam); try { return JSON.parse(body)[naam]; } catch (e) { return null; } }
   async function verstuur(url, opts) {
@@ -4025,7 +4025,7 @@ window.OFFA = (function () {
       if (!OFF.sent[k2]) {
         var metBijlagen = false; try { metBijlagen = localStorage.getItem('off_formspree_bijlagen') === 'ja'; } catch (e0) {}
         if (metBijlagen) { try { await post(url, fd); OFF.sent[k2] = 1; } catch (e1) { metBijlagen = false; } }
-        if (!OFF.sent[k2]) { var t = zonderFiles(fd); t.set('PROJECTBESTAND_JSON', await blobText(json)); t.append('BIJLAGEN_OPMERKING', 'Offerte-PDF, projectbestand en foto\'s staan in de aparte mail "Offerte ter controle". Het projectbestand staat hier ook als tekst.'); await post(url, t); OFF.sent[k2] = 1; }
+        if (!OFF.sent[k2]) { var t = zonderFiles(fd); t.delete('PROJECTBESTAND_JSON'); await post(url, t); OFF.sent[k2] = 1; }
       }
       status.werkbon = true;
     } catch (e) { status.werkbon = e.message || false; }
@@ -4043,7 +4043,7 @@ window.OFFA = (function () {
           catch (e2) {
             var tekst = ($('offerte_print') && $('offerte_print').innerText) || '';
             var f1b = new FormData(); f1b.append('email', email || ''); f1b.append('_subject', onderwerpOff); f1b.append('OFFERTE_REF', ref);
-            f1b.append('bericht', bericht + '\n\nLET OP: de PDF kon niet als bijlage worden meegestuurd (' + e2.message + '). Hieronder de offertetekst; de PDF staat op het toestel van de verkoper.'); f1b.append('OFFERTE_TEKST', tekst);
+            f1b.append('bericht', bericht + '\n\nLET OP: de PDF kon niet als bijlage worden meegestuurd (' + e2.message + '). Hieronder de offertetekst; de PDF staat op het toestel van de verkoper.'); f1b.append('OFFERTE_TEKST', tekst); f1b.append('PROJECTBESTAND_JSON', await blobText(json));
             await post(url, f1b); OFF.zonderPdf = true;
           }
           OFF.sent[k1] = 1;
