@@ -3985,6 +3985,24 @@ window.OFFA = (function () {
     if (!r.ok || !j || (j.success !== true && j.success !== 'true')) throw new Error('FormSubmit ' + r.status + (j && j.message ? ': ' + j.message : ''));
     return j;
   }
+  /* ---------- verzenden via eigen Google-mailadres (Apps Script) ---------- */
+  var GS_URL = 'https://script.google.com/macros/s/AKfycbx59_bR9w3nnEdd-Ur895DXCUCajKqtTvl11EC9UcW7x0IA9QFhhnfrBZelp-NcK70/exec';
+  var GS_TOKEN = 'qz3yo8Six-7fr-azYlCWWf0XjYpRTLMu';
+  function b64(file) { return new Promise(function (res, rej) { var r = new FileReader(); r.onload = function () { res(String(r.result).split(',')[1] || ''); }; r.onerror = function () { rej(new Error('bestand lezen mislukt')); }; r.readAsDataURL(file); }); }
+  async function postGS(fd) {
+    if (!/^https:\/\/script\.google\.com\//.test(GS_URL)) throw new Error('GS niet ingesteld');
+    var velden = {}, bestanden = [], jobs = [];
+    fd.forEach(function (v, k) {
+      if (typeof v === 'string') { velden[k] = v; return; }
+      var nm = v.name || k; if (nm === 'blob') nm = k;
+      jobs.push(b64(v).then(function (data) { bestanden.push({ naam: nm, type: v.type || '', data: data }); }));
+    });
+    await Promise.all(jobs);
+    var r = await origFetch(GS_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ token: GS_TOKEN, onderwerp: velden._subject || '', velden: velden, bestanden: bestanden }), redirect: 'follow' });
+    var j = null; try { j = await r.json(); } catch (e) {}
+    if (!r.ok || !j || j.ok !== true) throw new Error('Google-mail ' + r.status + (j && j.error ? ': ' + j.error : ''));
+    return j;
+  }
   function leesbaar(el) {
     var BL = /^(DIV|P|H1|H2|H3|H4|LI|UL|OL|TR|TABLE|SECTION|HR|BR)$/, out = '';
     (function w(n) {
@@ -4040,8 +4058,9 @@ window.OFFA = (function () {
     var k2 = ref + '|werkbon';
     try {
       if (!OFF.sent[k2]) {
+        try { await postGS(fd); OFF.sent[k2] = 1; } catch (eGS) {}
         var metBijlagen = false; try { metBijlagen = localStorage.getItem('off_formspree_bijlagen') === 'ja'; } catch (e0) {}
-        if (metBijlagen) { try { await post(url, fd); OFF.sent[k2] = 1; } catch (e1) { metBijlagen = false; } }
+        if (metBijlagen && !OFF.sent[k2]) { try { await post(url, fd); OFF.sent[k2] = 1; } catch (e1) { metBijlagen = false; } }
         if (!OFF.sent[k2]) { var t = zonderFiles(fd); t.delete('PROJECTBESTAND_JSON'); try { var tf = new FormData(); t.forEach(function (v, k) { tf.append(k, v); }); tf.append('_captcha', 'false'); tf.append('_template', 'table'); await postFS(tf); } catch (eFS) { await post(url, t); } OFF.sent[k2] = 1; }
       }
       status.werkbon = true;
@@ -4056,7 +4075,7 @@ window.OFFA = (function () {
           var f1 = new FormData(); f1.append('email', email || ''); f1.append('_subject', onderwerpOff); f1.append('OFFERTE_REF', ref); f1.append('_captcha', 'false'); f1.append('_template', 'table'); f1.append('bericht', bericht);
           f1.append('offerte_pdf', pdfBlob, pdfNaam); f1.append('projectbestand', json, ref + '.json');
           bijlagen.forEach(function (x) { f1.append(x[0], x[1], x[1].name || x[0]); });
-          try { await postFS(f1); OFF.viaFS = true; }
+          try { try { await postGS(f1); } catch (eGS1) { await postFS(f1); } OFF.viaFS = true; }
           catch (e2) {
             var tekst = $('offerte_print') ? offerteTekst($('offerte_print'), ref) : '';
             var f1b = new FormData(); f1b.append('email', email || ''); f1b.append('_subject', onderwerpOff); f1b.append('OFFERTE_REF', ref);
